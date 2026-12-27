@@ -462,6 +462,45 @@ if (document.getElementById('aplikasi')) (() => {
 
   const pakaiLayarSentuh = matchMedia('(pointer: coarse)').matches;
 
+  // iPhone/iPad tidak andal menerima banyak unduhan berturut-turut, jadi tombolnya tidak ditampilkan di sana.
+  const perangkatApple = /iPhone|iPad|iPod/.test(navigator.userAgent)
+    || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+  function unduhLewat(alamat, nama) {
+    const a = document.createElement('a');
+    a.href = alamat;
+    a.download = nama;
+    document.body.append(a);
+    a.click();
+    a.remove();
+  }
+
+  /** Mengunduh semua potongan sebagai PDF terpisah, bergiliran supaya tidak ada yang dilewati browser. */
+  function siapkanTombolPdf(hasil) {
+    const sesiIni = sesi;
+    const tombol = el('tombol-pdf');
+    const label = tombol.querySelector('span');
+    const tautan = Array.from(document.querySelectorAll('#daftar-hasil a[download]'));
+    tombol.hidden = perangkatApple || hasil.length < 2;
+    tombol.disabled = false;
+    label.textContent = 'Unduh semua (PDF)';
+    el('info-pdf').hidden = true;
+    tombol.onclick = async () => {
+      tombol.disabled = true;
+      el('info-pdf').hidden = false;
+      el('info-pdf').textContent = 'Kalau browser meminta izin mengunduh beberapa file, pilih Izinkan.';
+      for (let i = 0; i < tautan.length; i++) {
+        label.textContent = `Mengunduh ${i + 1} dari ${tautan.length}`;
+        unduhLewat(tautan[i].href, tautan[i].download);
+        await new Promise((lanjut) => setTimeout(lanjut, 700));
+        if (sesiIni !== sesi) return;
+      }
+      tombol.disabled = false;
+      label.textContent = 'Unduh semua (PDF)';
+      el('info-pdf').textContent = `${tautan.length} PDF dikirim ke folder unduhan. Kalau ada yang kurang, izinkan unduhan beberapa file di browser, lalu tekan tombolnya lagi.`;
+    };
+  }
+
   function bisaDibagikan(file) {
     return pakaiLayarSentuh && Boolean(navigator.share && navigator.canShare) && navigator.canShare({ files: [file] });
   }
@@ -507,6 +546,7 @@ if (document.getElementById('aplikasi')) (() => {
     el('rincian-hasil').textContent = `Total ${P.formatUkuran(totalByte)}`;
     el('daftar-hasil').replaceChildren(...hasil.map(barisHasil));
     pesanHasil('');
+    siapkanTombolPdf(hasil);
 
     const tombol = el('tombol-zip');
     const label = tombol.querySelector('span');
@@ -533,12 +573,7 @@ if (document.getElementById('aplikasi')) (() => {
           }
         }
       }
-      const a = document.createElement('a');
-      a.href = alamatZip;
-      a.download = judulZip;
-      document.body.append(a);
-      a.click();
-      a.remove();
+      unduhLewat(alamatZip, judulZip);
     };
 
     tampilkan('layar-hasil');

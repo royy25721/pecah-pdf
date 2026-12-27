@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Uji Pecah PDF</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <style>
     .uji { list-style: none; margin: 12px 0 0; padding: 0; }
     .uji li { display: grid; grid-template-columns: 74px 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--garis); overflow-wrap: anywhere; }
@@ -49,6 +49,7 @@
         <li><label><input type="checkbox">Ubah judul, termasuk karakter seperti ? dan :. Nama file di tabel ikut rapi.</label></li>
         <li><label><input type="checkbox">Klik "Proses". Tulisan "Membuat potongan 3 dari 7" terlihat berjalan.</label></li>
         <li><label><input type="checkbox">Klik "Unduh semua (ZIP)", lalu ekstrak. Urutan file benar dan semua bisa dibuka.</label></li>
+        <li><label><input type="checkbox">Klik "Unduh semua (PDF)" dan izinkan kalau diminta. Semua potongan masuk ke folder unduhan sebagai PDF terpisah.</label></li>
         <li><label><input type="checkbox">Klik "Unduh" pada satu file. Halaman pertama dan terakhirnya sesuai nama file.</label></li>
         <li><label><input type="checkbox">Pilih contoh PDF terkunci. Muncul pesan "PDF ini terkunci…".</label></li>
         <li><label><input type="checkbox">Pilih foto atau file Word. Muncul pesan ramah, aplikasi tetap bisa dipakai.</label></li>
@@ -62,6 +63,7 @@
         <li><label><input type="checkbox">Pilih PDF dari penyimpanan HP, lalu proses per 50 halaman sampai selesai.</label></li>
         <li><label><input type="checkbox">Tekan "Unduh" pada satu file. File masuk ke folder unduhan (iPhone: aplikasi File).</label></li>
         <li><label><input type="checkbox">Tekan "Bagikan" pada satu file, lalu kirim ke WhatsApp atau simpan ke File.</label></li>
+        <li><label><input type="checkbox">Android: tekan "Unduh semua (PDF)" dan izinkan kalau diminta. Semua PDF terunduh.</label></li>
         <li><label><input type="checkbox">Tekan "Unduh semua (ZIP)". Hanya satu file ZIP yang terunduh.</label></li>
         <li><label><input type="checkbox">Pilih contoh PDF terkunci. Pesannya muncul.</label></li>
         <li><label><input type="checkbox">Tambahkan ke layar utama, lalu buka aplikasi dari ikonnya.</label></li>
@@ -73,7 +75,7 @@
 <script src="vendor/pdf-lib.min.js"></script>
 <script src="vendor/pdf.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 <script>
 (async () => {
   'use strict';

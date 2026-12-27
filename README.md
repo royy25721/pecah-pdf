@@ -42,7 +42,11 @@ Semua file harus tetap berada dalam satu folder yang sama.
 2. Klik **Pilih file PDF**, atau tarik file ke kotaknya.
 3. Pilih 50, 75, 100, atau isi angka sendiri. Periksa tabel pratinjau.
 4. Klik **Proses**.
-5. Klik **Unduh semua (ZIP)**, atau **Unduh** pada file yang diperlukan.
+5. Pilih cara mengunduh:
+   - **Unduh semua (ZIP)**: satu file ZIP berisi semua potongan.
+   - **Unduh semua (PDF)**: semua potongan diunduh sebagai PDF terpisah. Kalau browser meminta
+     izin mengunduh beberapa file, pilih **Izinkan**. Tombol ini tidak ada di iPhone dan iPad.
+   - **Unduh**: hanya file itu.
 
 ## 2. Menayangkan online gratis (GitHub Pages)
 

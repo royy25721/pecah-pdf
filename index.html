@@ -9,7 +9,7 @@
   <meta name="description" content="Pecah PDF menjadi beberapa bagian langsung di perangkat Anda.">
   <title>Pecah PDF</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f3a68'/%3E%3Cpath d='M10 6h8l5 5v4M10 6v9M10 20v6h13v-6M6 17.5h20' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -126,10 +126,16 @@
           <h2 id="judul-hasil" tabindex="-1"><svg class="ikon"><use href="#ikon-cek"/></svg><span></span></h2>
           <p class="redup" id="rincian-hasil"></p>
         </div>
-        <button type="button" id="tombol-zip" class="tombol tombol-utama">
-          <svg class="ikon"><use href="#ikon-unduh"/></svg><span>Unduh semua (ZIP)</span>
-        </button>
+        <div class="aksi-semua">
+          <button type="button" id="tombol-zip" class="tombol tombol-utama">
+            <svg class="ikon"><use href="#ikon-unduh"/></svg><span>Unduh semua (ZIP)</span>
+          </button>
+          <button type="button" id="tombol-pdf" class="tombol tombol-garis" hidden>
+            <svg class="ikon"><use href="#ikon-unduh"/></svg><span>Unduh semua (PDF)</span>
+          </button>
+        </div>
       </div>
+      <p id="info-pdf" class="pesan pesan-info" role="status" hidden></p>
       <p id="pesan-hasil" class="pesan pesan-galat" role="alert" hidden></p>
       <ul id="daftar-hasil" class="daftar-hasil"></ul>
     </section>
@@ -144,6 +150,6 @@
 <script src="vendor/pdf-lib.min.js"></script>
 <script src="vendor/pdf.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

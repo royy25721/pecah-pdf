@@ -171,13 +171,15 @@ progress:indeterminate::-moz-progress-bar { background: transparent; }
 .kepala-hasil { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
 .kepala-hasil h2 { display: flex; align-items: center; gap: 8px; outline: none; }
 .kepala-hasil h2 .ikon { color: var(--aksen); }
+.aksi-semua { display: grid; gap: 8px; }
+#info-pdf { margin-bottom: 14px; }
 .daftar-hasil { list-style: none; margin: 0; padding: 0; }
 .daftar-hasil li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--garis); }
 .daftar-hasil .teks { flex: 1; min-width: 0; }
 .daftar-hasil .nama-file { font-variant-numeric: tabular-nums; }
 .daftar-hasil .aksi { display: flex; gap: 8px; }
 @media (max-width: 560px) {
-  .kepala-hasil .tombol { width: 100%; }
+  .aksi-semua { width: 100%; }
   .daftar-hasil li { flex-direction: column; align-items: stretch; }
   .daftar-hasil .aksi .tombol { flex: 1; }
 }
