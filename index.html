@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Aturan keamanan: browser melarang halaman ini mengirim data ke internet. -->
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+  <meta name="theme-color" content="#1f3a68">
+  <meta name="description" content="Pecah PDF menjadi beberapa bagian langsung di perangkat Anda.">
+  <title>Pecah PDF</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f3a68'/%3E%3Cpath d='M10 6h8l5 5v4M10 6v9M10 20v6h13v-6M6 17.5h20' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Kumpulan ikon garis. Dipakai di bawah lewat <use href="#ikon-..."> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ikon-pecah" viewBox="0 0 24 24"><path d="M7 3h7l5 5v3M7 3v8M14 3v5h5M7 17v4h12v-4M3 14h18"/></symbol>
+  <symbol id="ikon-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/></symbol>
+  <symbol id="ikon-unggah" viewBox="0 0 24 24"><path d="M12 17V8M8.5 11.5 12 8l3.5 3.5M6 3h8l5 5v13H6zM14 3v5h5"/></symbol>
+  <symbol id="ikon-kunci" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6zM9 12l2.2 2.2L15.2 10"/></symbol>
+  <symbol id="ikon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.1"/></symbol>
+  <symbol id="ikon-awas" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19zM12 10v4.5M12 17.2v.1"/></symbol>
+  <symbol id="ikon-unduh" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 20h16"/></symbol>
+  <symbol id="ikon-bagikan" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="m8.2 10.8 6.6-3.6M8.2 13.2l6.6 3.6"/></symbol>
+  <symbol id="ikon-ulang" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.5h4.5"/></symbol>
+  <symbol id="ikon-cek" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16 9.5"/></symbol>
+</svg>
+
+<div id="aplikasi" class="wadah">
+  <header class="kepala">
+    <div class="merek">
+      <svg class="ikon"><use href="#ikon-pecah"/></svg>
+      <h1>Pecah PDF</h1>
+    </div>
+    <button type="button" id="tombol-ulang" class="tombol tombol-garis" hidden>
+      <svg class="ikon"><use href="#ikon-ulang"/></svg>Mulai lagi
+    </button>
+  </header>
+
+  <noscript><p class="pesan pesan-galat">Aplikasi ini membutuhkan JavaScript. Aktifkan JavaScript di browser Anda.</p></noscript>
+
+  <main>
+    <div id="galat" class="pesan pesan-galat" role="alert" hidden>
+      <svg class="ikon"><use href="#ikon-awas"/></svg><p></p>
+    </div>
+
+    <!-- Layar 1: pilih file -->
+    <section id="layar-pilih">
+      <div id="area-jatuh" class="area-jatuh">
+        <svg class="ikon ikon-besar"><use href="#ikon-unggah"/></svg>
+        <h2>Pilih PDF yang ingin dipecah</h2>
+        <p class="hanya-laptop">Tarik file ke sini, atau klik tombol di bawah.</p>
+        <label class="tombol tombol-utama" for="input-file">Pilih file PDF</label>
+        <input type="file" id="input-file" class="tersembunyi-visual" accept="application/pdf,.pdf">
+      </div>
+    </section>
+
+    <!-- Layar tunggu -->
+    <section id="layar-baca" class="kartu" role="status" hidden>
+      <p class="judul-tunggu">Membaca file…</p>
+      <progress></progress>
+    </section>
+
+    <!-- Info file: tampil sejak file terbaca sampai hasil -->
+    <section id="info-file" class="kartu info-file" aria-label="File yang dipilih" hidden>
+      <svg class="ikon"><use href="#ikon-file"/></svg>
+      <div>
+        <p id="nama-file" class="nama-file"></p>
+        <p id="rincian-file" class="redup"></p>
+      </div>
+    </section>
+
+    <div id="peringatan"></div>
+
+    <!-- Layar 2: pengaturan dan pratinjau -->
+    <form id="layar-atur" class="dua-kolom" novalidate hidden>
+      <section class="kartu">
+        <h2>Pengaturan</h2>
+
+        <fieldset>
+          <legend>Halaman per potongan</legend>
+          <div class="pilihan-ukuran">
+            <button type="button" class="pilihan" data-ukuran="50">50</button>
+            <button type="button" class="pilihan" data-ukuran="75">75</button>
+            <button type="button" class="pilihan" data-ukuran="100">100</button>
+          </div>
+          <label for="input-ukuran">Atau isi angka sendiri</label>
+          <input type="text" id="input-ukuran" inputmode="numeric" autocomplete="off" value="50" aria-describedby="galat-ukuran">
+          <p id="galat-ukuran" class="galat-kolom" role="alert" hidden></p>
+        </fieldset>
+
+        <label for="input-judul">Judul untuk nama file</label>
+        <input type="text" id="input-judul" autocomplete="off" spellcheck="false" aria-describedby="bantuan-judul">
+        <p id="bantuan-judul" class="redup kecil">Karakter yang dilarang di nama file dihapus otomatis. Maksimal 120 karakter.</p>
+      </section>
+
+      <section class="kartu">
+        <h2>Pratinjau</h2>
+        <p id="ringkasan" class="redup" aria-live="polite"></p>
+        <div id="info-tunggal" class="pesan pesan-info" hidden>
+          <svg class="ikon"><use href="#ikon-info"/></svg><p></p>
+        </div>
+        <div class="gulir" tabindex="0" role="region" aria-label="Tabel pratinjau">
+          <table id="tabel">
+            <thead><tr><th>No.</th><th>Halaman</th><th>Jumlah</th><th>Nama file</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="redup kecil">Nomor halaman mengikuti urutan halaman di file PDF (mulai dari 1), bukan nomor yang tercetak di buku.</p>
+        <button type="submit" id="tombol-proses" class="tombol tombol-utama tombol-lebar">Proses</button>
+      </section>
+    </form>
+
+    <!-- Layar 3: progres -->
+    <section id="layar-proses" class="kartu" hidden>
+      <p id="teks-progres" class="judul-tunggu" role="status">Menyiapkan file…</p>
+      <progress id="batang-progres" max="1" value="0" aria-labelledby="teks-progres"></progress>
+      <p class="redup kecil">Biarkan halaman ini tetap terbuka sampai selesai.</p>
+    </section>
+
+    <!-- Layar 4: hasil -->
+    <section id="layar-hasil" class="kartu" hidden>
+      <div class="kepala-hasil">
+        <div>
+          <h2 id="judul-hasil" tabindex="-1"><svg class="ikon"><use href="#ikon-cek"/></svg><span></span></h2>
+          <p class="redup" id="rincian-hasil"></p>
+        </div>
+        <button type="button" id="tombol-zip" class="tombol tombol-utama">
+          <svg class="ikon"><use href="#ikon-unduh"/></svg><span>Unduh semua (ZIP)</span>
+        </button>
+      </div>
+      <p id="pesan-hasil" class="pesan pesan-galat" role="alert" hidden></p>
+      <ul id="daftar-hasil" class="daftar-hasil"></ul>
+    </section>
+  </main>
+
+  <footer class="kaki">
+    <svg class="ikon"><use href="#ikon-kunci"/></svg>
+    <p>File Anda tidak diunggah ke mana pun. Semua proses berjalan di perangkat ini.</p>
+  </footer>
+</div>
+
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

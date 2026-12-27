@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uji Pecah PDF</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .uji { list-style: none; margin: 12px 0 0; padding: 0; }
+    .uji li { display: grid; grid-template-columns: 74px 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--garis); overflow-wrap: anywhere; }
+    .uji strong { font-size: .875rem; }
+    .lulus strong { color: #17653a; }
+    .gagal strong, .gagal span { color: var(--galat); }
+    .cek { margin: 8px 0 0; padding: 0; list-style: none; }
+    .cek label { display: flex !important; gap: 10px; padding: 7px 0; font-weight: 400 !important; font-size: 1rem !important; }
+    .cek input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--aksen); }
+    .tautan { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    h3 { font-size: 1rem; margin: 18px 0 0; }
+    ol { padding-left: 1.3em; }
+  </style>
+</head>
+<body>
+<div class="wadah">
+  <header class="kepala"><div class="merek"><h1>Uji Pecah PDF</h1></div>
+    <a class="tombol tombol-garis" href="index.html">Buka aplikasi</a></header>
+  <main>
+    <section class="kartu">
+      <h2 id="ringkasan-uji" role="status">Uji otomatis sedang berjalan…</h2>
+      <p class="redup">Uji berjalan sendiri saat halaman ini dibuka. Semua baris harus bertanda LULUS.</p>
+      <ul id="daftar-uji" class="uji"></ul>
+    </section>
+
+    <section class="kartu">
+      <h2>File contoh untuk uji manual</h2>
+      <p class="redup">Unduh, lalu pilih file ini di aplikasi.</p>
+      <div id="tautan" class="tautan"></div>
+    </section>
+
+    <section class="kartu">
+      <h2>Checklist uji manual</h2>
+      <p class="redup">Centang sambil mencoba. Centang hilang kalau halaman ditutup.</p>
+
+      <h3>Di laptop</h3>
+      <ul class="cek">
+        <li><label><input type="checkbox">Klik "Pilih file PDF" dan pilih satu ebook. Nama, jumlah halaman, dan ukurannya benar.</label></li>
+        <li><label><input type="checkbox">Klik "Mulai lagi", lalu tarik file yang sama ke kotak. Hasilnya sama.</label></li>
+        <li><label><input type="checkbox">Klik 50, 75, 100, lalu isi 30. Tabel pratinjau ikut berubah.</label></li>
+        <li><label><input type="checkbox">Isi angka 0, -5, 12,5, lalu kosongkan. Muncul pesan dan tombol Proses tidak bisa diklik.</label></li>
+        <li><label><input type="checkbox">Ubah judul, termasuk karakter seperti ? dan :. Nama file di tabel ikut rapi.</label></li>
+        <li><label><input type="checkbox">Klik "Proses". Tulisan "Membuat potongan 3 dari 7" terlihat berjalan.</label></li>
+        <li><label><input type="checkbox">Klik "Unduh semua (ZIP)", lalu ekstrak. Urutan file benar dan semua bisa dibuka.</label></li>
+        <li><label><input type="checkbox">Klik "Unduh" pada satu file. Halaman pertama dan terakhirnya sesuai nama file.</label></li>
+        <li><label><input type="checkbox">Pilih contoh PDF terkunci. Muncul pesan "PDF ini terkunci…".</label></li>
+        <li><label><input type="checkbox">Pilih foto atau file Word. Muncul pesan ramah, aplikasi tetap bisa dipakai.</label></li>
+        <li><label><input type="checkbox">Pilih PDF hasil scan. Muncul peringatan, tetapi tetap bisa diproses.</label></li>
+        <li><label><input type="checkbox">Matikan Wi-Fi, lalu buka index.html dengan klik dua kali. Aplikasi tetap jalan.</label></li>
+      </ul>
+
+      <h3>Di HP (setelah aplikasi online)</h3>
+      <ul class="cek">
+        <li><label><input type="checkbox">Buka link aplikasi. Tulisan terbaca tanpa diperbesar dan tidak perlu geser ke samping.</label></li>
+        <li><label><input type="checkbox">Pilih PDF dari penyimpanan HP, lalu proses per 50 halaman sampai selesai.</label></li>
+        <li><label><input type="checkbox">Tekan "Unduh" pada satu file. File masuk ke folder unduhan (iPhone: aplikasi File).</label></li>
+        <li><label><input type="checkbox">Tekan "Bagikan" pada satu file, lalu kirim ke WhatsApp atau simpan ke File.</label></li>
+        <li><label><input type="checkbox">Tekan "Unduh semua (ZIP)". Hanya satu file ZIP yang terunduh.</label></li>
+        <li><label><input type="checkbox">Pilih contoh PDF terkunci. Pesannya muncul.</label></li>
+        <li><label><input type="checkbox">Tambahkan ke layar utama, lalu buka aplikasi dari ikonnya.</label></li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="app.js"></script>
+<script>
+(async () => {
+  'use strict';
+  const P = PecahPDF;
+  const daftar = document.getElementById('daftar-uji');
+  let lulus = 0, gagal = 0;
+
+  // PDF kecil yang benar-benar terkunci (AES-256), ditanam di sini sebagai teks.
+  const TERKUNCI_SANDI = 'JVBERi0xLjcKJb/3ov4KMSAwIG9iago8PCAvRXh0ZW5zaW9ucyA8PCAvQURCRSA8PCAvQmFzZVZlcnNpb24gLzEuNyAvRXh0ZW5zaW9uTGV2ZWwgOCA+PiA+PiAvUGFnZXMgMiAwIFIgL1R5cGUgL0NhdGFsb2cgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL0NvdW50IDEgL0tpZHMgWyAzIDAgUiBdIC9UeXBlIC9QYWdlcyA+PgplbmRvYmoKMyAwIG9iago8PCAvQ29udGVudHMgNCAwIFIgL01lZGlhQm94IFsgMCAwIDIwMCAyMDAgXSAvUGFyZW50IDIgMCBSIC9SZXNvdXJjZXMgPDwgPj4gL1R5cGUgL1BhZ2UgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAzMiAvRmlsdGVyIC9GbGF0ZURlY29kZSA+PgpzdHJlYW0KAT074ScTjqR4+NAhOOUORaFqBKr5hK972Am4e5ZDxeoKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9DRiA8PCAvU3RkQ0YgPDwgL0F1dGhFdmVudCAvRG9jT3BlbiAvQ0ZNIC9BRVNWMyAvTGVuZ3RoIDMyID4+ID4+IC9GaWx0ZXIgL1N0YW5kYXJkIC9MZW5ndGggMjU2IC9PIDwwNTNmNWIwNGZmOGNjZmNmYTA3ODJjZmFkNWQ0NWI4NWM3ODFlZDA1MWZlMmZhM2ZhYmJhZWY5YTAzZGE0NThiYmIwMjk1NjQ1ZDcyYWI1OTJhYWZiNWU4NDRlMjRlMjI+IC9PRSA8N2U4MGI3OGQxYWEyYTc4NTBkNzNmMzFmOTE0MTE2ZmQxMDNjYTJiMWJmMDM4YTJiNWIxNjc5YjU2ZDlhMmUxNz4gL1AgLTEwMjggL1Blcm1zIDxlMzFmZTc4MmFiYWVkOGI2OGI4M2FkYTcyMWQyZjY4Nz4gL1IgNiAvU3RtRiAvU3RkQ0YgL1N0ckYgL1N0ZENGIC9VIDw2ZWFmY2U0MWVlMGRjNjUyYjQ1NjRkNmFkOTdjYmYwZDk3ZWNlNjY1N2UwMzkwNWQyYTcwMDM5MGI5MDU5MjYyZTA4NzFhNDBhMjkzMGUyMDExMzJjYmM0MmFjNDMzMGU+IC9VRSA8NzhhODcxN2M5NjIwZmUzYWIyYmYxMjE3YzkxMzgwYTViNTZjOTIwYTJiNzBiZGJkNTUzNjhhNTMwYTNjMzFhMj4gL1YgNSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE1IDAwMDAwIG4gCjAwMDAwMDAxMzAgMDAwMDAgbiAKMDAwMDAwMDE4OSAwMDAwMCBuIAowMDAwMDAwMjk1IDAwMDAwIG4gCjAwMDAwMDAzOTggMDAwMDAgbiAKdHJhaWxlciA8PCAvUm9vdCAxIDAgUiAvU2l6ZSA2IC9JRCBbPDM1MTZhNTcwYjNjYWNkYzgzNWVkOTZlZDY1Y2I2OWM0PjwzNTE2YTU3MGIzY2FjZGM4MzVlZDk2ZWQ2NWNiNjljND5dIC9FbmNyeXB0IDUgMCBSID4+CnN0YXJ0eHJlZgo5NDgKJSVFT0YK';
+  const TERKUNCI_IZIN = 'JVBERi0xLjcKJb/3ov4KMSAwIG9iago8PCAvRXh0ZW5zaW9ucyA8PCAvQURCRSA8PCAvQmFzZVZlcnNpb24gLzEuNyAvRXh0ZW5zaW9uTGV2ZWwgOCA+PiA+PiAvUGFnZXMgMiAwIFIgL1R5cGUgL0NhdGFsb2cgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL0NvdW50IDEgL0tpZHMgWyAzIDAgUiBdIC9UeXBlIC9QYWdlcyA+PgplbmRvYmoKMyAwIG9iago8PCAvQ29udGVudHMgNCAwIFIgL01lZGlhQm94IFsgMCAwIDIwMCAyMDAgXSAvUGFyZW50IDIgMCBSIC9SZXNvdXJjZXMgPDwgPj4gL1R5cGUgL1BhZ2UgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAzMiAvRmlsdGVyIC9GbGF0ZURlY29kZSA+PgpzdHJlYW0Ktm8LnlC3O9z5fTZ4eVounu2jAAQ/jHL0EQJa0fqnjLQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9DRiA8PCAvU3RkQ0YgPDwgL0F1dGhFdmVudCAvRG9jT3BlbiAvQ0ZNIC9BRVNWMyAvTGVuZ3RoIDMyID4+ID4+IC9GaWx0ZXIgL1N0YW5kYXJkIC9MZW5ndGggMjU2IC9PIDxhMjRhYTUyM2U2MTBhNWRiZmI4OTMyOWIyNzMzNGNjZTRkMzhmMmQ3YzI5YjJmYzBlOGE0NzE5OWEzYmQ3NTEzNTAxNmVmMmUzMGI2MzM1NmQ0ZDMzYTNkOGJlYTNhMzA+IC9PRSA8Yjg5YmYyN2U0ZWIxYmRlODkxOTE3NTc1ZWJhMmJlMGFmZmQ0ZmZhYzNmM2MxZjUyNTE4NzUyMWZhMGU1NzUxOT4gL1AgLTEwMjggL1Blcm1zIDw2ZTUwY2VkODVkMTNmN2VkZGE3NzZhOTY2Y2Q3Y2U3ZD4gL1IgNiAvU3RtRiAvU3RkQ0YgL1N0ckYgL1N0ZENGIC9VIDxmMzQ1ZTk2ZDI3ZTk5Yjg1ZDMzYzA3MWFlMGVlZjU2ODZkM2JiMzdlOTIyMzdlMWZiNTVjYzFmZWJjMjExYmE2MDBmMWNmZGU5M2U5OTFhOTRkZGFiOTllZjZjYzA4ZWE+IC9VRSA8N2I2YjQ0NmU3OTg0YzNhY2U4OTVjZTRiYjRiMjk2ODM2NTIwNDc3OWI5ZGIxNjkyZDVkNjQ4NjViOGFjMjU3Yj4gL1YgNSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE1IDAwMDAwIG4gCjAwMDAwMDAxMzAgMDAwMDAgbiAKMDAwMDAwMDE4OSAwMDAwMCBuIAowMDAwMDAwMjk1IDAwMDAwIG4gCjAwMDAwMDAzOTggMDAwMDAgbiAKdHJhaWxlciA8PCAvUm9vdCAxIDAgUiAvU2l6ZSA2IC9JRCBbPDM1MTZhNTcwYjNjYWNkYzgzNWVkOTZlZDY1Y2I2OWM0PjwzNTE2YTU3MGIzY2FjZGM4MzVlZDk2ZWQ2NWNiNjljND5dIC9FbmNyeXB0IDUgMCBSID4+CnN0YXJ0eHJlZgo5NDgKJSVFT0YK';
+
+  async function uji(nama, jalankan) {
+    const li = document.createElement('li');
+    const status = document.createElement('strong');
+    const teks = document.createElement('span');
+    status.textContent = '…';
+    teks.textContent = nama;
+    li.append(status, teks);
+    daftar.append(li);
+    try {
+      await jalankan();
+      lulus++;
+      li.className = 'lulus';
+      status.textContent = 'LULUS';
+    } catch (e) {
+      gagal++;
+      li.className = 'gagal';
+      status.textContent = 'GAGAL';
+      teks.textContent = `${nama}. ${e.message}`;
+    }
+  }
+
+  function sama(hasil, harapan) {
+    const a = JSON.stringify(hasil), b = JSON.stringify(harapan);
+    if (a !== b) throw new Error(`Hasil: ${a}. Seharusnya: ${b}`);
+  }
+
+  async function harusDitolak(file, pesan) {
+    let galat = null;
+    try { await P.periksaFile(file); } catch (e) { galat = e; }
+    sama(galat && galat.message, pesan);
+  }
+
+  const dariBase64 = (b64, nama) => new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], nama, { type: 'application/pdf' });
+
+  /** PDF berisi "Halaman 1", "Halaman 2", dan seterusnya. Opsi: tautan ke semua halaman di halaman 1. */
+  async function pdfUji(total, denganTautan = false) {
+    const { PDFDocument, PDFName, StandardFonts } = PDFLib;
+    const dok = await PDFDocument.create();
+    const huruf = await dok.embedFont(StandardFonts.Helvetica);
+    for (let i = 1; i <= total; i++) dok.addPage([300, 400]).drawText(`Halaman ${i}`, { x: 60, y: 200, size: 28, font: huruf });
+    if (denganTautan) {
+      const semua = dok.getPages();
+      semua.forEach((h) => h.node.set(PDFName.of('Isian'), dok.context.register(dok.context.flateStream(
+        crypto.getRandomValues(new Uint8Array(20000))))));
+      semua[0].node.set(PDFName.of('Annots'), dok.context.obj(semua.map((h) => dok.context.register(dok.context.obj({
+        Type: 'Annot', Subtype: 'Link', Rect: [0, 0, 50, 50], Dest: [h.ref, 'Fit'],
+      })))));
+    }
+    return new File([await dok.save()], `uji ${total} halaman.pdf`, { type: 'application/pdf' });
+  }
+
+  const berkas = (h) => new File([h.blob], h.nama);
+  const teksDi = (file, nomor) => P.pakaiPdfjs(file, (pdf) => P.teksHalaman(pdf, nomor));
+
+  /* ---------- 1. Nama file ---------- */
+  const J = 'portofolio manajemen investasi';
+  const NAMA = [
+    [335, 100, ['001-100', '101-200', '201-300', '301-335']],
+    [335, 75, ['001-075', '076-150', '151-225', '226-300', '301-335']],
+    [335, 50, ['001-050', '051-100', '101-150', '151-200', '201-250', '251-300', '301-335']],
+    [199, 100, ['001-100', '101-199']],
+    [80, 100, ['001-080']],
+    [1200, 100, ['0001-0100', '0101-0200', '0201-0300', '0301-0400', '0401-0500', '0501-0600',
+      '0601-0700', '0701-0800', '0801-0900', '0901-1000', '1001-1100', '1101-1200']],
+  ];
+  for (const [total, ukuran, rentang] of NAMA) {
+    await uji(`Nama file: ${total} halaman per ${ukuran}`, () =>
+      sama(P.buatRencana(total, ukuran, J).map((r) => r.nama), rentang.map((r) => `hlm ${r} ${J}.pdf`)));
+  }
+  await uji('Batas jumlah digit: 999 halaman 3 digit, 1000 halaman 4 digit', () =>
+    sama([P.buatRencana(999, 999, 'a')[0].nama, P.buatRencana(1000, 1000, 'a')[0].nama], ['hlm 001-999 a.pdf', 'hlm 0001-1000 a.pdf']));
+  await uji('Nama ZIP', () => sama(P.namaZip(J, 50), `${J} (dipecah per 50 hlm).zip`));
+  await uji('Judul: karakter terlarang dan spasi ganda dihapus', () =>
+    sama(P.bersihkanJudul('  a\\b/c:d*e?f"g<h>i|j   k : l '), 'abcdefghij k l'));
+  await uji('Judul: maksimal 120 karakter, kosong menjadi "dokumen"', () =>
+    sama([P.bersihkanJudul('x'.repeat(300)).length, P.bersihkanJudul(' ?? '), P.judulDariNamaFile('Buku.v2.PDF')], [120, 'dokumen', 'Buku.v2']));
+  await uji('Angka tidak valid ditolak (0, -5, 12,5, 12.5, kosong, abc), 50 diterima', () =>
+    sama(['0', '-5', '12,5', '12.5', '', 'abc', '50'].map((t) => P.periksaUkuran(t).ukuran || 'tolak'), ['tolak', 'tolak', 'tolak', 'tolak', 'tolak', 'tolak', 50]));
+
+  /* ---------- 2. Memecah PDF sungguhan ---------- */
+  let file335, hasil;
+  await uji('Membuat PDF uji 335 halaman dan membacanya', async () => {
+    file335 = await pdfUji(335);
+    sama(await P.periksaFile(file335), { totalHalaman: 335, hasilScan: false });
+  });
+  await uji('Dipecah per 100: ada 4 file berisi 100, 100, 100, 35 halaman', async () => {
+    hasil = await P.pecah(file335, P.buatRencana(335, 100, J));
+    const jumlah = [];
+    for (const h of hasil) jumlah.push((await P.periksaFile(berkas(h))).totalHalaman);
+    sama(jumlah, [100, 100, 100, 35]);
+  });
+  await uji('Halaman pertama potongan ke-2 bertuliskan "Halaman 101"', async () => sama(await teksDi(berkas(hasil[1]), 1), 'Halaman 101'));
+  await uji('Halaman terakhir potongan ke-4 bertuliskan "Halaman 335"', async () => sama(await teksDi(berkas(hasil[3]), 35), 'Halaman 335'));
+  await uji('ZIP berisi 4 file dengan nama dan ukuran yang benar', async () => {
+    const zip = await JSZip.loadAsync(await P.buatZip(hasil));
+    const isi = [];
+    for (const n of Object.keys(zip.files)) isi.push([n, (await zip.files[n].async('uint8array')).length]);
+    sama(isi, hasil.map((h) => [h.nama, h.blob.size]));
+  });
+  await uji('Buku dengan daftar isi yang bisa diklik: potongan tidak membengkak', async () => {
+    const f = await pdfUji(40, true);
+    const h = await P.pecah(f, P.buatRencana(40, 10, 'a'));
+    const rasio = h[0].blob.size / f.size;
+    if (rasio > 0.3) throw new Error(`Potongan pertama ${Math.round(rasio * 100)}% dari file asli, seharusnya sekitar 25%`);
+  });
+
+  /* ---------- 3. PDF terkunci dan file bermasalah ---------- */
+  await uji('PDF terkunci dengan kata sandi: muncul pesan', () => harusDitolak(dariBase64(TERKUNCI_SANDI, 'a.pdf'), P.PESAN.terkunci));
+  await uji('PDF yang bisa dibuka tetapi dibatasi izinnya: muncul pesan', () => harusDitolak(dariBase64(TERKUNCI_IZIN, 'a.pdf'), P.PESAN.terkunci));
+  await uji('File bukan PDF: muncul pesan', () => harusDitolak(new File(['halo'], 'a.pdf'), P.PESAN.bukanPdf));
+  await uji('File kosong: muncul pesan', () => harusDitolak(new File([], 'a.pdf'), P.PESAN.kosong));
+  await uji('PDF rusak: muncul pesan', () => harusDitolak(new File(['%PDF-1.7\n', 'x'.repeat(5000)], 'a.pdf'), P.PESAN.rusak));
+
+  document.getElementById('ringkasan-uji').textContent = gagal
+    ? `${gagal} uji GAGAL, ${lulus} lulus`
+    : `Semua ${lulus} uji lulus`;
+  document.title = gagal ? 'GAGAL - Uji Pecah PDF' : 'LULUS - Uji Pecah PDF';
+
+  for (const [label, f, nama] of [
+    ['PDF 335 halaman', file335, 'portofolio manajemen investasi.pdf'],
+    ['PDF terkunci', dariBase64(TERKUNCI_SANDI, 'terkunci.pdf'), 'contoh terkunci.pdf'],
+  ]) {
+    if (!f) continue;
+    const a = document.createElement('a');
+    a.className = 'tombol tombol-garis';
+    a.href = URL.createObjectURL(f);
+    a.download = nama;
+    a.textContent = label;
+    document.getElementById('tautan').append(a);
+  }
+})();
+</script>
+</body>
+</html>
